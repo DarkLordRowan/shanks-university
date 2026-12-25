@@ -52,8 +52,7 @@ public:
     }
 
     T get_sum() const override {
-        return factorial_m() /
-               utils::math<T>::pow(utils::cast<T, int>()(1) - this->x, utils::cast<T, K>()(m + 1));
+        return factorial_m() / utils::math<T>::pow(utils::cast<T, int>()(1) - this->x, utils::cast<T, K>()(m + 1));
     }
 
     /**

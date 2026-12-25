@@ -65,8 +65,7 @@ public:
             state = this->x;
         else {
             const auto odd = utils::cast<T, K>()(2 * n - 1);
-            state *= -this->x * this->x * odd * odd /
-                     (utils::cast<T, K>()(2 * n) * utils::cast<T, K>()(2 * n + 1));
+            state *= -this->x * this->x * odd * odd / (utils::cast<T, K>()(2 * n) * utils::cast<T, K>()(2 * n + 1));
         }
         return state;
     }

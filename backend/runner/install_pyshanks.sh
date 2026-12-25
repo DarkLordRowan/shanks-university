@@ -1,16 +1,17 @@
-echo "BUILDING PYSHANKS..."
-CMAKE_ARGS="-S ../bindings -B build -DSHANKS_ENABLE_PROFILING=OFF"
+#!/usr/bin/env bash
+set -euo pipefail
 
-echo "PREPARING FOLDER FOR PYTHON..."
-mkdir -p src/pyshanks
-touch src/pyshanks/__init__.py && echo 'from .pyshanks import *' > src/pyshanks/__init__.py
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
-# Use Ninja if available, fall back to standard generator otherwise
-if command -v ninja >/dev/null 2>&1; then
-    cmake $CMAKE_ARGS -GNinja
-else
-    cmake $CMAKE_ARGS
+cmake_args=(-S ../bindings -B build -DSHANKS_ENABLE_PROFILING=OFF)
+if [[ ! -f build/CMakeCache.txt ]] && command -v ninja >/dev/null 2>&1; then
+    cmake_args+=(-G Ninja)
 fi
-cmake --build build --target pyshanks -j$(nproc)
 
-cp build/*.so src/pyshanks/
+echo "Building pyshanks..."
+cmake "${cmake_args[@]}"
+cmake --build build --target pyshanks --parallel "$(nproc)"
+
+echo "Installing the extension into src/pyshanks..."
+mkdir -p src/pyshanks
+cp -- build/*.so src/pyshanks/

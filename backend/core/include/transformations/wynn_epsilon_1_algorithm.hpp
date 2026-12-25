@@ -98,8 +98,7 @@ T wynn_epsilon_1_algorithm<T, K>::operator()(const K n, const K order, const ser
             if (difference == utils::cast<T, int>()(0, precision))
                 throw std::overflow_error("Singular Wynn epsilon table");
             next[j] = previous[j + 1] + utils::cast<T, int>()(1, precision) / difference;
-            if (!utils::helpers<T>::isfinite(next[j]))
-                throw std::overflow_error("Non-finite Wynn epsilon cell");
+            if (!utils::helpers<T>::isfinite(next[j])) throw std::overflow_error("Non-finite Wynn epsilon cell");
         }
         previous = std::move(current);
         current = std::move(next);

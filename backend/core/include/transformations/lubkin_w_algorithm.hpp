@@ -89,7 +89,7 @@ T lubkin_w_algorithm<T, K>::operator()(const K n, const K order, const series_re
                                 utils::helpers<std::size_t>::to_string(required_size));
     }
 
-    const auto precision=utils::helpers<T>::get_precision(data.Sn[0]);
+    const auto precision = utils::helpers<T>::get_precision(data.Sn[0]);
 
     // Trivial case: order 0 returns the original partial sum at index n
     if (order == static_cast<K>(0)) return data.Sn.at(n);

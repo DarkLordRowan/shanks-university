@@ -14,7 +14,6 @@ namespace algos {
 template <AcceptedLike T, UnsignedIntLike K>
 class wynn_epsilon_2_algorithm final : public series_acceleration<T, K> {
 public:
-
     explicit wynn_epsilon_2_algorithm() : series_acceleration<T, K>("wynn epsilon 2") {};
 
     T operator()(const K n, const K order, const series_result<T>& data) const override;
@@ -46,8 +45,7 @@ T wynn_epsilon_2_algorithm<T, K>::operator()(const K n, const K order, const ser
             if (difference == utils::cast<T, int>()(0, precision))
                 throw std::overflow_error("Singular Wynn epsilon table");
             next[j] = previous[j + 1] + utils::cast<T, int>()(1, precision) / difference;
-            if (!utils::helpers<T>::isfinite(next[j]))
-                throw std::overflow_error("Non-finite Wynn epsilon cell");
+            if (!utils::helpers<T>::isfinite(next[j])) throw std::overflow_error("Non-finite Wynn epsilon cell");
         }
         previous = std::move(current);
         current = std::move(next);

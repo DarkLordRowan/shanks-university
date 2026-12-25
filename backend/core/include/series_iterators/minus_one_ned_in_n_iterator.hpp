@@ -40,7 +40,7 @@ public:
      * @authors Naumov A.U., Lykov D.S., Kreynin R.G.
      * @return T The analytic sum.
      */
-    T get_sum() const override { return detail::rapid_reference(this->x,false); }
+    T get_sum() const override { return detail::rapid_reference(this->x, false); }
 
     /**
      * @brief Validates the current evaluation point x.

@@ -223,24 +223,30 @@ public:
 
 template <AcceptedLike T, UnsignedIntLike K>
 inline T levin_sidi_s_algorithm<T, K>::calc_result(const K n, const K order, const series_result<T>& data) const {
-    const auto precision=utils::helpers<T>::get_precision(data.Sn.at(n));
-    auto inverse=[&](K index) {
-        return remainder->operator()(index,index,data.an,
-            utils::cast<T,float_type>()(remainder_type_in_use==shanks::remainders::remainder_type::u_type
-                ? beta_in_use : utils::cast<float_type,int>()(1,precision),precision));
+    const auto precision = utils::helpers<T>::get_precision(data.Sn.at(n));
+    auto inverse = [&](K index) {
+        return remainder->operator()(
+            index, index, data.an,
+            utils::cast<T, float_type>()(remainder_type_in_use == shanks::remainders::remainder_type::u_type
+                                             ? beta_in_use
+                                             : utils::cast<float_type, int>()(1, precision),
+                                         precision));
     };
-    return detail::levin_weighted_ratio(n,order,data,beta_in_use,inverse,true,false);
+    return detail::levin_weighted_ratio(n, order, data, beta_in_use, inverse, true, false);
 }
 
 template <AcceptedLike T, UnsignedIntLike K>
 inline T levin_sidi_s_algorithm<T, K>::calc_result_rec(const K n, const K order, const series_result<T>& data) const {
-    const auto precision=utils::helpers<T>::get_precision(data.Sn.at(n));
-    auto inverse=[&](K index) {
-        return remainder->operator()(index,index,data.an,
-            utils::cast<T,float_type>()(remainder_type_in_use==shanks::remainders::remainder_type::u_type
-                ? beta_in_use : utils::cast<float_type,int>()(1,precision),precision));
+    const auto precision = utils::helpers<T>::get_precision(data.Sn.at(n));
+    auto inverse = [&](K index) {
+        return remainder->operator()(
+            index, index, data.an,
+            utils::cast<T, float_type>()(remainder_type_in_use == shanks::remainders::remainder_type::u_type
+                                             ? beta_in_use
+                                             : utils::cast<float_type, int>()(1, precision),
+                                         precision));
     };
-    return detail::levin_weighted_ratio(n,order,data,beta_in_use,inverse,true,true);
+    return detail::levin_weighted_ratio(n, order, data, beta_in_use, inverse, true, true);
 }
 
 template <AcceptedLike T, UnsignedIntLike K>

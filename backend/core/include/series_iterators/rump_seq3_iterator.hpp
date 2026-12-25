@@ -43,8 +43,9 @@ public:
     T get_sum() const override {
         // Reference is for exact unperturbed initial data, not a rounded fixed point.
         // Rump, ETNA 52 (2020): https://doi.org/10.1553/etna_vol52s358
-        if(this->x!=utils::cast<T,int>()(0)) throw std::domain_error("Reference unavailable for perturbed initial data");
-        return utils::cast<T,int>()(6,utils::helpers<T>::get_precision(this->x));
+        if (this->x != utils::cast<T, int>()(0))
+            throw std::domain_error("Reference unavailable for perturbed initial data");
+        return utils::cast<T, int>()(6, utils::helpers<T>::get_precision(this->x));
     }
 
     /**
@@ -71,7 +72,7 @@ public:
                 std::make_pair(utils::cast<T, int>()(0, precision), this->x + utils::cast<T, double>()(5.5, precision));
         else if (n == 1)
             state = std::make_pair(this->x + utils::cast<T, double>()(5.5, precision),
-                                   (utils::cast<T,int>()(61,precision)/utils::cast<T,int>()(11,precision)));
+                                   (utils::cast<T, int>()(61, precision) / utils::cast<T, int>()(11, precision)));
         else {
             state.first =
                 utils::cast<T, int>()(111, precision) -

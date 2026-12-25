@@ -82,7 +82,8 @@ public:
                                                                        static_cast<size_t>(1)) *
                                               utils::math<size_t>::fma(static_cast<size_t>(2), static_cast<size_t>(n),
                                                                        static_cast<size_t>(1)))) *
-                    utils::math<T>::cos((utils::cast<T,K>()(n) * utils::cast<T,int>()(2) + utils::cast<T,int>()(1)) * piDiv3 * this->x) +
+                    utils::math<T>::cos((utils::cast<T, K>()(n) * utils::cast<T, int>()(2) + utils::cast<T, int>()(1)) *
+                                        piDiv3 * this->x) +
                 utils::math<T>::template minus_one_raised_to_power_n<K>(n) / (piDiv3 * utils::cast<T, K>()(n + 1)) *
                     utils::math<T>::sin(shifted_x);
         return state;

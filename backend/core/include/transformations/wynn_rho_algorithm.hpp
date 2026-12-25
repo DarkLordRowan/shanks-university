@@ -118,7 +118,7 @@ public:
      * @param new_rho The new value for rho.
      */
     void update_rho(const float_type& new_rho) {
-        if (!utils::helpers<float_type>::isfinite(new_rho) || new_rho == utils::cast<float_type,int>()(0))
+        if (!utils::helpers<float_type>::isfinite(new_rho) || new_rho == utils::cast<float_type, int>()(0))
             throw std::invalid_argument("rho must be finite and nonzero");
         rho_in_use = new_rho;
     }
@@ -193,28 +193,26 @@ inline T wynn_rho_algorithm<T, K>::operator()(const K n, const K order, const se
     // order is a table column: only even columns approximate the limit.
     if (order % static_cast<K>(2)) throw std::domain_error("rho order must be even");
     const std::size_t required_size = how_much(n, order);
-    if (data.Sn.size() < required_size)
-        throw std::out_of_range("Insufficient partial sums for Wynn rho");
+    if (data.Sn.size() < required_size) throw std::out_of_range("Insufficient partial sums for Wynn rho");
     if (order == static_cast<K>(0)) return data.Sn.at(n);
     const std::size_t precision = utils::helpers<T>::get_precision(data.Sn[0]);
     const std::size_t count = static_cast<std::size_t>(order) + 1;
-    std::vector<T> previous(count+1,utils::cast<T,int>()(0,precision));
-    std::vector<T> current(data.Sn.begin()+n,data.Sn.begin()+required_size);
+    std::vector<T> previous(count + 1, utils::cast<T, int>()(0, precision));
+    std::vector<T> current(data.Sn.begin() + n, data.Sn.begin() + required_size);
     // Weniger (1989), Eq. (6.2-2), https://arxiv.org/pdf/math/0306302.
     // Shrink each column by one; stale entries must not enter later levels.
-    for(K column=1;column<=order;++column) {
-        std::vector<T> next(current.size()-1);
-        for(std::size_t j=0;j<next.size();++j) {
-            const T difference=current[j+1]-current[j];
-            if(difference==utils::cast<T,int>()(0,precision))
-                throw std::overflow_error("Singular Wynn rho table");
-            next[j]=previous[j+1]+numerator->operator()(n+static_cast<K>(j),column,
-                            data.an,gamma_in_use,rho_in_use)/difference;
-            if(!utils::helpers<T>::isfinite(next[j]))
-                throw std::overflow_error("Non-finite Wynn rho cell");
+    for (K column = 1; column <= order; ++column) {
+        std::vector<T> next(current.size() - 1);
+        for (std::size_t j = 0; j < next.size(); ++j) {
+            const T difference = current[j + 1] - current[j];
+            if (difference == utils::cast<T, int>()(0, precision)) throw std::overflow_error("Singular Wynn rho table");
+            next[j] =
+                previous[j + 1] +
+                numerator->operator()(n + static_cast<K>(j), column, data.an, gamma_in_use, rho_in_use) / difference;
+            if (!utils::helpers<T>::isfinite(next[j])) throw std::overflow_error("Non-finite Wynn rho cell");
         }
-        previous=std::move(current);
-        current=std::move(next);
+        previous = std::move(current);
+        current = std::move(next);
     }
     return current[0];
 }

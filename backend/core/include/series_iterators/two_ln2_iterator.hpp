@@ -65,8 +65,7 @@ public:
         const T k = utils::cast<T, K>()(n) + utils::cast<T, int>()(1);
         const T square = k * k;
         const T factor = utils::cast<T, int>()(4) * square - utils::cast<T, int>()(1);
-        state = (utils::cast<T, int>()(12) * square - utils::cast<T, int>()(1)) * this->x /
-                (k * factor * factor);
+        state = (utils::cast<T, int>()(12) * square - utils::cast<T, int>()(1)) * this->x / (k * factor * factor);
         return state;
     }
 };

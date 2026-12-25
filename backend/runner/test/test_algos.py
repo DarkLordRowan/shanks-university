@@ -27,7 +27,7 @@ def test_plot(suf : str, ser : str, x : str, n : int, m : int):
     type_ = lambda value: cast_precision_value(PrecisionType(suf), value)
 
     data, s_sum = series_(n + 4 * m, cast_precision_value(PrecisionType(suf), x))
-    
+
     ax.hlines(float(s_sum.__repr__()), 1, n+1, color = "red", linestyle = "--")
 
     for method in methods:
@@ -47,7 +47,7 @@ def test_plot(suf : str, ser : str, x : str, n : int, m : int):
 
         ax.plot(range(1,n+1), [float(x.__repr__()) for x in accelerated], label = method + suf)
         ax.scatter([x[0] for x in mistakes], [x[1] for x in mistakes], label = method + suf, marker = "x")
-    
+
     plt.legend()
     plt.tight_layout(pad = 1.5)
     plt.show()

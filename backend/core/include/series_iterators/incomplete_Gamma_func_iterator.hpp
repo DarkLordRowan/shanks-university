@@ -57,10 +57,11 @@ public:
      */
     bool is_invalid() const override {
         // The real lower-gamma integral requires alpha>0 and x>=0: DLMF 8.2.
-        if constexpr(isComplexLike<T>::value)
+        if constexpr (isComplexLike<T>::value)
             return !utils::helpers<T>::isfinite(this->x) || !utils::helpers<T>::isfinite(alpha);
-        else return !utils::helpers<T>::isfinite(this->x) || !utils::helpers<T>::isfinite(alpha) ||
-                    alpha<=utils::cast<T,int>()(0) || this->x<utils::cast<T,int>()(0);
+        else
+            return !utils::helpers<T>::isfinite(this->x) || !utils::helpers<T>::isfinite(alpha) ||
+                   alpha <= utils::cast<T, int>()(0) || this->x < utils::cast<T, int>()(0);
     }
 
     /**

@@ -96,7 +96,7 @@ public:
     }
 
     inline std::size_t how_much(const std::size_t n, const std::size_t order) const {
-        if(order==0)return n+1;
+        if (order == 0) return n + 1;
         return n + order + std::size_t(1) +
                std::size_t(remainder_type_in_use == shanks::remainders::remainder_type::t_wave_type ||
                            remainder_type_in_use == shanks::remainders::remainder_type::v_type) +
@@ -106,38 +106,40 @@ public:
 
 template <AcceptedLike T, UnsignedIntLike K>
 T pj_algorithm<T, K>::operator()(const K n, const K order, const series_result<T>& data) const {
-    const auto required=how_much(n,order);
-    if(data.Sn.size()<required || (order>0 && data.an.size()<required))
+    const auto required = how_much(n, order);
+    if (data.Sn.size() < required || (order > 0 && data.an.size() < required))
         throw std::out_of_range("Insufficient Homeier transform data");
-    const auto precision=utils::helpers<T>::get_precision(data.Sn.at(n));
-    const T zero=utils::cast<T,int>()(0,precision),one=utils::cast<T,int>()(1,precision);
-    if(!utils::helpers<float_type>::isfinite(beta) || beta<=utils::cast<float_type,int>()(0,precision))
+    const auto precision = utils::helpers<T>::get_precision(data.Sn.at(n));
+    const T zero = utils::cast<T, int>()(0, precision), one = utils::cast<T, int>()(1, precision);
+    if (!utils::helpers<float_type>::isfinite(beta) || beta <= utils::cast<float_type, int>()(0, precision))
         throw std::domain_error("beta must be finite and positive");
-    if(p<1)throw std::domain_error("p must be a positive integer");
-    if(order==0)return data.Sn.at(n);
-    const std::size_t span=static_cast<std::size_t>(order);
-    const T beta_t=utils::cast<T,float_type>()(beta,precision);
-    std::vector<T> num(span+1),den(span+1);
-    for(std::size_t j=0;j<=span;++j) {
-        const K index=n+static_cast<K>(j);
-        den[j]=remainder->operator()(index,index,data.an,beta_t);
-        num[j]=data.Sn.at(index)*den[j];
+    if (p < 1) throw std::domain_error("p must be a positive integer");
+    if (order == 0) return data.Sn.at(n);
+    const std::size_t span = static_cast<std::size_t>(order);
+    const T beta_t = utils::cast<T, float_type>()(beta, precision);
+    std::vector<T> num(span + 1), den(span + 1);
+    for (std::size_t j = 0; j <= span; ++j) {
+        const K index = n + static_cast<K>(j);
+        den[j] = remainder->operator()(index, index, data.an, beta_t);
+        num[j] = data.Sn.at(index) * den[j];
     }
-    for(std::size_t level=1;level<=span;++level)for(std::size_t j=0;j<=span-level;++j) {
-        const std::size_t k=level-1; // Eq. (98) uses Psi^(k-1), not Psi^k.
-        T psi=one;
-        const T start=utils::cast<T,std::size_t>()(n+j+k,precision)+beta_t-one;
-        for(std::size_t m=0;m<k;++m) {
-            // Product form of (107), also valid at p=1 and p=2.
-            const T top=start+utils::cast<T,int>()(p-2,precision)*utils::cast<T,std::size_t>()(m,precision);
-            psi*=top/(top+utils::cast<T,int>()(2,precision));
+    for (std::size_t level = 1; level <= span; ++level)
+        for (std::size_t j = 0; j <= span - level; ++j) {
+            const std::size_t k = level - 1;  // Eq. (98) uses Psi^(k-1), not Psi^k.
+            T psi = one;
+            const T start = utils::cast<T, std::size_t>()(n + j + k, precision) + beta_t - one;
+            for (std::size_t m = 0; m < k; ++m) {
+                // Product form of (107), also valid at p=1 and p=2.
+                const T top =
+                    start + utils::cast<T, int>()(p - 2, precision) * utils::cast<T, std::size_t>()(m, precision);
+                psi *= top / (top + utils::cast<T, int>()(2, precision));
+            }
+            num[j] = num[j + 1] - psi * num[j];
+            den[j] = den[j + 1] - psi * den[j];
         }
-        num[j]=num[j+1]-psi*num[j];
-        den[j]=den[j+1]-psi*den[j];
-    }
-    if(den[0]==zero)throw std::overflow_error("Singular Homeier transform denominator");
-    const T result=num[0]/den[0];
-    if(!utils::helpers<T>::isfinite(result))throw std::overflow_error("Non-finite Homeier transform");
+    if (den[0] == zero) throw std::overflow_error("Singular Homeier transform denominator");
+    const T result = num[0] / den[0];
+    if (!utils::helpers<T>::isfinite(result)) throw std::overflow_error("Non-finite Homeier transform");
     return result;
 }
 

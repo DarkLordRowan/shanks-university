@@ -89,8 +89,7 @@ public:
 template <AcceptedLike T, UnsignedIntLike K>
 class rho_transform : public numerator_base<T, K> {
 public:
-    T operator()([[maybe_unused]] const K n, const K order,
-                 [[maybe_unused]] const std::vector<T>& an,
+    T operator()([[maybe_unused]] const K n, const K order, [[maybe_unused]] const std::vector<T>& an,
                  [[maybe_unused]] const T gamma = utils::cast<T, int>()(-1),
                  [[maybe_unused]] const T rho = utils::cast<T, int>()(1)) const override {
         return utils::cast<T, K>()(order);
@@ -134,7 +133,7 @@ public:
         if (!utils::helpers<T>::isfinite(gamma)) throw std::invalid_argument("gamma must be finite");
         // Convert before subtracting: K is unsigned, so order=0 must not wrap.
         const auto precision = utils::helpers<T>::get_precision(gamma);
-        return utils::cast<T, K>()(order, precision) - utils::cast<T,int>()(1, precision) -
+        return utils::cast<T, K>()(order, precision) - utils::cast<T, int>()(1, precision) -
                gamma;  // p.377 rhi(gamma)-algorithm [http://servidor.demec.ufpr.br/CFD/bibliografia/MER/Sidi_2003.pdf]
     }
 };
@@ -181,12 +180,14 @@ public:
         // Legacy parameterized algebraic recurrence. This is not an automatic
         // estimator of the decay exponent. The former citation did not establish
         // that identification; retain the formula for compatibility.
-        if (!utils::helpers<T>::isfinite(rho) || rho == utils::cast<T,int>()(0))
+        if (!utils::helpers<T>::isfinite(rho) || rho == utils::cast<T, int>()(0))
             throw std::invalid_argument("rho must be finite and nonzero");
         if (!utils::helpers<T>::isfinite(gamma)) throw std::invalid_argument("gamma must be finite");
 
         // Add 1 for odd orders (order & 1 checks parity)
-        return -gamma + utils::cast<T, K>()(order, utils::helpers<T>::get_precision(gamma)) / (utils::cast<T, int>()(2, utils::helpers<T>::get_precision(gamma)) * rho) +
+        return -gamma +
+               utils::cast<T, K>()(order, utils::helpers<T>::get_precision(gamma)) /
+                   (utils::cast<T, int>()(2, utils::helpers<T>::get_precision(gamma)) * rho) +
                utils::cast<T, K>()(order & static_cast<K>(1), utils::helpers<T>::get_precision(gamma));
     }
 };

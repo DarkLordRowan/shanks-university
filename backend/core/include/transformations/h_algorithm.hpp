@@ -24,7 +24,7 @@ public:
     explicit h_algorithm(
         const shanks::remainders::remainder_type remainder_type_to_use = shanks::remainders::remainder_type::u_type,
         const float_type beta = utils::cast<float_type, int>()(1),
-        const T alpha = utils::math<T>::atan(utils::cast<T,int>()(1)))
+        const T alpha = utils::math<T>::atan(utils::cast<T, int>()(1)))
         : series_acceleration<T, K>(), beta(beta), alpha(alpha) {
         update_type(remainder_type_to_use);
     };
@@ -98,7 +98,7 @@ public:
     }
 
     inline std::size_t how_much(const std::size_t n, const std::size_t order) const {
-        if(order==0)return n+1;
+        if (order == 0) return n + 1;
         return n + 2 * order + std::size_t(1) +
                std::size_t(remainder_type_in_use == shanks::remainders::remainder_type::t_wave_type ||
                            remainder_type_in_use == shanks::remainders::remainder_type::v_type) +
@@ -108,35 +108,38 @@ public:
 
 template <AcceptedLike T, UnsignedIntLike K>
 T h_algorithm<T, K>::operator()(const K n, const K order, const series_result<T>& data) const {
-    const auto required=how_much(n,order);
-    if(data.Sn.size()<required || (order>0 && data.an.size()<required))
+    const auto required = how_much(n, order);
+    if (data.Sn.size() < required || (order > 0 && data.an.size() < required))
         throw std::out_of_range("Insufficient Homeier transform data");
-    const auto precision=utils::helpers<T>::get_precision(data.Sn.at(n));
-    const T zero=utils::cast<T,int>()(0,precision),one=utils::cast<T,int>()(1,precision);
-    if(!utils::helpers<float_type>::isfinite(beta) || beta<=utils::cast<float_type,int>()(0,precision))
+    const auto precision = utils::helpers<T>::get_precision(data.Sn.at(n));
+    const T zero = utils::cast<T, int>()(0, precision), one = utils::cast<T, int>()(1, precision);
+    if (!utils::helpers<float_type>::isfinite(beta) || beta <= utils::cast<float_type, int>()(0, precision))
         throw std::domain_error("beta must be finite and positive");
-    if(!utils::helpers<T>::isfinite(alpha))throw std::domain_error("alpha must be finite");
-    const T cosine=utils::math<T>::cos(alpha);
-    if(cosine==one || cosine==-one)throw std::domain_error("cos(alpha) must differ from +/-1");
-    if(order==0)return data.Sn.at(n);
-    const std::size_t span=2*static_cast<std::size_t>(order);
-    const T beta_t=utils::cast<T,float_type>()(beta,precision);
-    std::vector<T> num(span+1),den(span+1);
-    for(std::size_t j=0;j<=span;++j) {
-        const K index=n+static_cast<K>(j);
-        den[j]=remainder->operator()(index,index,data.an,beta_t)/(utils::cast<T,K>()(index,precision)+beta_t);
-        num[j]=data.Sn.at(index)*den[j];
+    if (!utils::helpers<T>::isfinite(alpha)) throw std::domain_error("alpha must be finite");
+    const T cosine = utils::math<T>::cos(alpha);
+    if (cosine == one || cosine == -one) throw std::domain_error("cos(alpha) must differ from +/-1");
+    if (order == 0) return data.Sn.at(n);
+    const std::size_t span = 2 * static_cast<std::size_t>(order);
+    const T beta_t = utils::cast<T, float_type>()(beta, precision);
+    std::vector<T> num(span + 1), den(span + 1);
+    for (std::size_t j = 0; j <= span; ++j) {
+        const K index = n + static_cast<K>(j);
+        den[j] =
+            remainder->operator()(index, index, data.an, beta_t) / (utils::cast<T, K>()(index, precision) + beta_t);
+        num[j] = data.Sn.at(index) * den[j];
     }
-    for(std::size_t level=1;level<=order;++level)for(std::size_t j=0;j<=2*(order-level);++j) {
-        const T left=utils::cast<T,std::size_t>()(n+j,precision)+beta_t;
-        const T middle=left+utils::cast<T,std::size_t>()(2*level,precision);
-        const T right=utils::cast<T,int>()(2,precision)*cosine*(left+utils::cast<T,std::size_t>()(level,precision));
-        num[j]=left*num[j]+middle*num[j+2]-right*num[j+1];
-        den[j]=left*den[j]+middle*den[j+2]-right*den[j+1];
-    }
-    if(den[0]==zero)throw std::overflow_error("Singular Homeier transform denominator");
-    const T result=num[0]/den[0];
-    if(!utils::helpers<T>::isfinite(result))throw std::overflow_error("Non-finite Homeier transform");
+    for (std::size_t level = 1; level <= order; ++level)
+        for (std::size_t j = 0; j <= 2 * (order - level); ++j) {
+            const T left = utils::cast<T, std::size_t>()(n + j, precision) + beta_t;
+            const T middle = left + utils::cast<T, std::size_t>()(2 * level, precision);
+            const T right =
+                utils::cast<T, int>()(2, precision) * cosine * (left + utils::cast<T, std::size_t>()(level, precision));
+            num[j] = left * num[j] + middle * num[j + 2] - right * num[j + 1];
+            den[j] = left * den[j] + middle * den[j + 2] - right * den[j + 1];
+        }
+    if (den[0] == zero) throw std::overflow_error("Singular Homeier transform denominator");
+    const T result = num[0] / den[0];
+    if (!utils::helpers<T>::isfinite(result)) throw std::overflow_error("Non-finite Homeier transform");
     return result;
 }
 

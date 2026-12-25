@@ -54,11 +54,11 @@ public:
         // Fourier convergence: https://dlmf.nist.gov/1.8
         if constexpr (isComplexLike<T>::value) {
             using R = real_of<T>::value;
-            return !utils::helpers<T>::isfinite(this->x) || this->x.imag() != utils::cast<R,int>()(0) ||
-                   this->x.real() <= utils::cast<R,int>()(5) || this->x.real() >= utils::cast<R,int>()(15);
+            return !utils::helpers<T>::isfinite(this->x) || this->x.imag() != utils::cast<R, int>()(0) ||
+                   this->x.real() <= utils::cast<R, int>()(5) || this->x.real() >= utils::cast<R, int>()(15);
         } else {
-            return !utils::helpers<T>::isfinite(this->x) ||
-                   this->x <= utils::cast<T,int>()(5) || this->x >= utils::cast<T,int>()(15);
+            return !utils::helpers<T>::isfinite(this->x) || this->x <= utils::cast<T, int>()(5) ||
+                   this->x >= utils::cast<T, int>()(15);
         }
     }
 

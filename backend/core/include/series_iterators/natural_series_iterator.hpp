@@ -31,8 +31,8 @@ public:
     }
 
     T get_regularized_sum() const {
-        const auto p=utils::helpers<T>::get_precision(this->x);
-        return utils::cast<T,int>()(-1,p)/utils::cast<T,int>()(12,p);
+        const auto p = utils::helpers<T>::get_precision(this->x);
+        return utils::cast<T, int>()(-1, p) / utils::cast<T, int>()(12, p);
     }
 
     /**
@@ -40,9 +40,7 @@ public:
      * @authors Naumov A.U., Lykov D.S., Kreynin R.G.
      * @return true if x is non-finite, false otherwise.
      */
-    bool is_invalid() const override {
-        return !utils::helpers<T>::isfinite(this->x);
-    }
+    bool is_invalid() const override { return !utils::helpers<T>::isfinite(this->x); }
 
     /**
      * @brief Computes the next term in the series expansion.

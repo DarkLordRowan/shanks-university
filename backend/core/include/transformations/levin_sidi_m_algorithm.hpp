@@ -44,7 +44,7 @@ public:
     void update_type(const shanks::remainders::remainder_type remainder_type_to_use);
 
     void validate_gamma(const float_type& _gamma) const {
-        if(!utils::helpers<float_type>::isfinite(_gamma) || _gamma<=utils::cast<float_type,int>()(0))
+        if (!utils::helpers<float_type>::isfinite(_gamma) || _gamma <= utils::cast<float_type, int>()(0))
             throw std::domain_error("gamma must be finite and positive");
     }
 
@@ -83,7 +83,7 @@ public:
     }
 
     inline std::size_t how_much(const std::size_t n, const std::size_t order) const {
-        if(order==0)return n+1;
+        if (order == 0) return n + 1;
         return n + order + std::size_t(1) +
                std::size_t(remainder_type_in_use == shanks::remainders::remainder_type::t_wave_type ||
                            remainder_type_in_use == shanks::remainders::remainder_type::v_type) +
@@ -126,40 +126,40 @@ void levin_sidi_m_algorithm<T, K>::update_type(const shanks::remainders::remaind
 
 template <AcceptedLike T, UnsignedIntLike K>
 T levin_sidi_m_algorithm<T, K>::operator()(const K n, const K order, const series_result<T>& data) const {
-    const auto required=how_much(n,order);
-    if(data.Sn.size()<required || (order>0 && data.an.size()<required))
+    const auto required = how_much(n, order);
+    if (data.Sn.size() < required || (order > 0 && data.an.size() < required))
         throw std::out_of_range("Insufficient M-transform input");
-    if(order==0)return data.Sn.at(n);
+    if (order == 0) return data.Sn.at(n);
     validate_gamma(gamma_in_use);
-    const auto p=utils::helpers<T>::get_precision(data.Sn.at(n));
-    if(gamma_in_use<utils::cast<float_type,K>()(order-1,p))
-        throw std::domain_error("gamma must be >= order-1");
-    const T zero=utils::cast<T,int>()(0,p),one=utils::cast<T,int>()(1,p);
-    const T gamma=utils::cast<T,float_type>()(gamma_in_use,p);
-    const T anchor=gamma+utils::cast<T,K>()(n,p)+utils::cast<T,K>()(order,p);
-    T numerator=zero,denominator=zero,choose=one;
+    const auto p = utils::helpers<T>::get_precision(data.Sn.at(n));
+    if (gamma_in_use < utils::cast<float_type, K>()(order - 1, p)) throw std::domain_error("gamma must be >= order-1");
+    const T zero = utils::cast<T, int>()(0, p), one = utils::cast<T, int>()(1, p);
+    const T gamma = utils::cast<T, float_type>()(gamma_in_use, p);
+    const T anchor = gamma + utils::cast<T, K>()(n, p) + utils::cast<T, K>()(order, p);
+    T numerator = zero, denominator = zero, choose = one;
     // Weniger (9.2-6): normalized falling factorials; the common sign cancels.
     // n is the start, order is k. Build binomials in T, never bounded K.
-    for(K j=0;j<=order;++j) {
-        const K index=n+j;
-        const T start=gamma+utils::cast<T,K>()(index,p);
-        T weight=one;
-        for(K m=0;m+1<order;++m) {
-            const T offset=utils::cast<T,K>()(m,p);
-            weight*=(start-offset)/(anchor-offset);
+    for (K j = 0; j <= order; ++j) {
+        const K index = n + j;
+        const T start = gamma + utils::cast<T, K>()(index, p);
+        T weight = one;
+        for (K m = 0; m + 1 < order; ++m) {
+            const T offset = utils::cast<T, K>()(m, p);
+            weight *= (start - offset) / (anchor - offset);
         }
         // u remainder: omega_i=(-gamma-i)*a_i, Weniger (9.4-1).
-        const T scale=remainder_type_in_use==shanks::remainders::remainder_type::u_type
-            ? -gamma-utils::cast<T,K>()(index,p)*utils::cast<T,int>()(2,p) : one;
-        weight*=remainder->operator()(index,index,data.an,scale);
-        weight*=j%2 ? -choose : choose;
-        numerator+=weight*data.Sn.at(index);
-        denominator+=weight;
-        if(j<order)choose*=utils::cast<T,K>()(order-j,p)/utils::cast<T,K>()(j+1,p);
+        const T scale = remainder_type_in_use == shanks::remainders::remainder_type::u_type
+                            ? -gamma - utils::cast<T, K>()(index, p) * utils::cast<T, int>()(2, p)
+                            : one;
+        weight *= remainder->operator()(index, index, data.an, scale);
+        weight *= j % 2 ? -choose : choose;
+        numerator += weight * data.Sn.at(index);
+        denominator += weight;
+        if (j < order) choose *= utils::cast<T, K>()(order - j, p) / utils::cast<T, K>()(j + 1, p);
     }
-    if(denominator==zero)throw std::overflow_error("Singular M-transform denominator");
-    const T result=numerator/denominator;
-    if(!utils::helpers<T>::isfinite(result))throw std::overflow_error("Non-finite M-transform");
+    if (denominator == zero) throw std::overflow_error("Singular M-transform denominator");
+    const T result = numerator / denominator;
+    if (!utils::helpers<T>::isfinite(result)) throw std::overflow_error("Non-finite M-transform");
     return result;
 }
 

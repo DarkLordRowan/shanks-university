@@ -48,7 +48,7 @@ public:
                 m_alpha = alpha;
             }
         }
-        if(!utils::helpers<float_type>::isfinite(m_alpha) || m_alpha<utils::cast<float_type,int>()(0))
+        if (!utils::helpers<float_type>::isfinite(m_alpha) || m_alpha < utils::cast<float_type, int>()(0))
             throw std::invalid_argument("Real Bessel series requires finite alpha>=0");
     }
 
@@ -73,8 +73,10 @@ public:
      * @return true non-finite, false otherwise.
      */
     bool is_invalid() const override {
-        if constexpr(isComplexLike<T>::value) return !utils::helpers<T>::isfinite(this->x);
-        else return !utils::helpers<T>::isfinite(this->x) || this->x<utils::cast<T,int>()(0);
+        if constexpr (isComplexLike<T>::value)
+            return !utils::helpers<T>::isfinite(this->x);
+        else
+            return !utils::helpers<T>::isfinite(this->x) || this->x < utils::cast<T, int>()(0);
     }
 
     /**

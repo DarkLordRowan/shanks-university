@@ -10,19 +10,19 @@ namespace algos {
 template <AcceptedLike T, UnsignedIntLike K>
 class f_algorithm final : public series_acceleration<T, K> {
 public:
-    using float_type=typename real_of<T>::value;
-    const float_type beta; // u-remainder shift (positive)
+    using float_type = typename real_of<T>::value;
+    const float_type beta;  // u-remainder shift (positive)
     /// Unique pointer to the remainder estimator strategy being used.
     std::unique_ptr<const shanks::remainders::transform_base<T, K>> remainder;
     /// The specific type of remainder variant currently active.
     shanks::remainders::remainder_type remainder_type_in_use{shanks::remainders::remainder_type::u_type};
     /// lambda function for auxilary series an to use, {an} must be such that 1/an->0, x_{n+l}>x_{n}, x_{0}>1
-    std::function<T(K)> auxilary_series = [](K n) { return utils::cast<T, K>()(n)+utils::cast<T,int>()(4); };
+    std::function<T(K)> auxilary_series = [](K n) { return utils::cast<T, K>()(n) + utils::cast<T, int>()(4); };
 
     explicit f_algorithm(
         const shanks::remainders::remainder_type remainder_type_to_use = shanks::remainders::remainder_type::u_type,
-        std::function<T(K)> auxilary_series = [](K n) { return utils::cast<T, K>()(n)+utils::cast<T,int>()(4); },
-        const float_type beta=utils::cast<float_type,int>()(1))
+        std::function<T(K)> auxilary_series = [](K n) { return utils::cast<T, K>()(n) + utils::cast<T, int>()(4); },
+        const float_type beta = utils::cast<float_type, int>()(1))
         : series_acceleration<T, K>(), beta(beta), auxilary_series(auxilary_series) {
         update_type(remainder_type_to_use);
     };
@@ -94,7 +94,7 @@ public:
     }
 
     inline std::size_t how_much(const std::size_t n, const std::size_t order) const {
-        if(order==0)return n+1;
+        if (order == 0) return n + 1;
         return n + order + std::size_t(1) +
                std::size_t(remainder_type_in_use == shanks::remainders::remainder_type::t_wave_type ||
                            remainder_type_in_use == shanks::remainders::remainder_type::v_type) +
@@ -104,41 +104,43 @@ public:
 
 template <AcceptedLike T, UnsignedIntLike K>
 T f_algorithm<T, K>::operator()(const K n, const K order, const series_result<T>& data) const {
-    const auto required=how_much(n,order);
-    if(data.Sn.size()<required || (order>0 && data.an.size()<required))
+    const auto required = how_much(n, order);
+    if (data.Sn.size() < required || (order > 0 && data.an.size() < required))
         throw std::out_of_range("Insufficient Homeier transform data");
-    const auto precision=utils::helpers<T>::get_precision(data.Sn.at(n));
-    const T zero=utils::cast<T,int>()(0,precision),one=utils::cast<T,int>()(1,precision);
-    if(!utils::helpers<float_type>::isfinite(beta) || beta<=utils::cast<float_type,int>()(0,precision))
+    const auto precision = utils::helpers<T>::get_precision(data.Sn.at(n));
+    const T zero = utils::cast<T, int>()(0, precision), one = utils::cast<T, int>()(1, precision);
+    if (!utils::helpers<float_type>::isfinite(beta) || beta <= utils::cast<float_type, int>()(0, precision))
         throw std::domain_error("beta must be finite and positive");
-    if(order==0)return data.Sn.at(n);
-    const std::size_t span=static_cast<std::size_t>(order);
-    const T beta_t=utils::cast<T,float_type>()(beta,precision);
-    std::vector<T> num(span+1),den(span+1);
+    if (order == 0) return data.Sn.at(n);
+    const std::size_t span = static_cast<std::size_t>(order);
+    const T beta_t = utils::cast<T, float_type>()(beta, precision);
+    std::vector<T> num(span + 1), den(span + 1);
     std::vector<T> nodes;
-    for(std::size_t j=0;j<=span;++j) {
-        const T x=auxilary_series(n+static_cast<K>(j));
-        if(!utils::helpers<T>::isfinite(x) || x==one)throw std::domain_error("Invalid F grid node");
-        if constexpr(requires(T value){value<value;}) {
-            if(x<=one || (!nodes.empty() && x<=nodes.back()))throw std::domain_error("F grid must increase above 1");
+    for (std::size_t j = 0; j <= span; ++j) {
+        const T x = auxilary_series(n + static_cast<K>(j));
+        if (!utils::helpers<T>::isfinite(x) || x == one) throw std::domain_error("Invalid F grid node");
+        if constexpr (requires(T value) { value < value; }) {
+            if (x <= one || (!nodes.empty() && x <= nodes.back()))
+                throw std::domain_error("F grid must increase above 1");
         }
         nodes.push_back(x);
     }
-    for(std::size_t j=0;j<=span;++j) {
-        const K index=n+static_cast<K>(j);
-        den[j]=remainder->operator()(index,index,data.an,beta_t)/(nodes[j]-one);
-        num[j]=data.Sn.at(index)*den[j];
+    for (std::size_t j = 0; j <= span; ++j) {
+        const K index = n + static_cast<K>(j);
+        den[j] = remainder->operator()(index, index, data.an, beta_t) / (nodes[j] - one);
+        num[j] = data.Sn.at(index) * den[j];
     }
-    for(std::size_t level=1;level<=span;++level)for(std::size_t j=0;j<=span-level;++j) {
-        const T offset=utils::cast<T,std::size_t>()(level,precision)-utils::cast<T,int>()(2,precision);
-        const T difference=nodes[j+level]-nodes[j];
-        if(difference==zero)throw std::domain_error("Repeated F grid node");
-        num[j]=((nodes[j+level]+offset)*num[j+1]-(nodes[j]+offset)*num[j])/difference;
-        den[j]=((nodes[j+level]+offset)*den[j+1]-(nodes[j]+offset)*den[j])/difference;
-    }
-    if(den[0]==zero)throw std::overflow_error("Singular Homeier transform denominator");
-    const T result=num[0]/den[0];
-    if(!utils::helpers<T>::isfinite(result))throw std::overflow_error("Non-finite Homeier transform");
+    for (std::size_t level = 1; level <= span; ++level)
+        for (std::size_t j = 0; j <= span - level; ++j) {
+            const T offset = utils::cast<T, std::size_t>()(level, precision) - utils::cast<T, int>()(2, precision);
+            const T difference = nodes[j + level] - nodes[j];
+            if (difference == zero) throw std::domain_error("Repeated F grid node");
+            num[j] = ((nodes[j + level] + offset) * num[j + 1] - (nodes[j] + offset) * num[j]) / difference;
+            den[j] = ((nodes[j + level] + offset) * den[j + 1] - (nodes[j] + offset) * den[j]) / difference;
+        }
+    if (den[0] == zero) throw std::overflow_error("Singular Homeier transform denominator");
+    const T result = num[0] / den[0];
+    if (!utils::helpers<T>::isfinite(result)) throw std::overflow_error("Non-finite Homeier transform");
     return result;
 }
 

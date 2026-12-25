@@ -8,10 +8,9 @@ def main() -> None:
     """Parse command-line arguments and dispatch the requested command."""
     config, args = load_config_and_apply_argparse()
 
-    if args.command == "run":
-        handle_run_command(config)
-    else:
+    if args.command != "run":
         raise RuntimeError(f"Unknown command: {args.command}")
+    handle_run_command(config)
 
 
 if __name__ == "__main__":

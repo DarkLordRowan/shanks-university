@@ -21,8 +21,12 @@ from shanks.runner.domain.trial_result import (
 
 # Non-profiling builds expose F32/F64/FLong as Python floats rather than
 # wrapper classes. Do not eagerly access attributes which may not exist.
-_COMPLEX_TYPES = (complex,) + tuple(getattr(ps, name) for name in ("CArb", "CF32", "CF64", "CFLong") if hasattr(ps, name))
-_REAL_TYPES = (float, int) + tuple(getattr(ps, name) for name in ("Arb", "FLong", "F32", "F64") if hasattr(ps, name))
+_COMPLEX_TYPES = (complex,) + tuple(
+    getattr(ps, name) for name in ("CArb", "CF32", "CF64", "CFLong") if hasattr(ps, name)
+)
+_REAL_TYPES = (float, int) + tuple(
+    getattr(ps, name) for name in ("Arb", "FLong", "F32", "F64") if hasattr(ps, name)
+)
 
 
 class TrialResultSerializer(DataSerializer):
